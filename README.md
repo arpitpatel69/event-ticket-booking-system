@@ -75,21 +75,22 @@ DB_PATH=./data/event_booking.db
 ADMIN_INVITE_CODE=ADMIN2026
 ```
 
-### 3. Run the Backend API
+### 3. Run the Application (One Command)
+From the repository root, start both Backend (`http://localhost:4000`) and Frontend (`http://localhost:5173`) together:
+```bash
+npm run dev
+```
+
+Or run them in separate terminals:
 ```bash
 npm run dev:backend
+npm run dev:frontend
 ```
+
 On startup, if the SQLite database (`backend/data/event_booking.db`) is empty, it automatically seeds demo accounts and 6 sample events:
 - **Demo Member:** `user@eventhub.com` / `User@123`
 - **Demo Admin:** `admin@eventhub.com` / `Admin@123`
 
-The API listens on `http://localhost:4000`.
-
-### 4. Run the Frontend SPA
-In a separate terminal:
-```bash
-npm run dev:frontend
-```
 Open `http://localhost:5173` in your browser. Vite proxies `/api/*` requests directly to `http://localhost:4000`.
 
 ---
