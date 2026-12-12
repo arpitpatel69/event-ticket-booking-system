@@ -1,13 +1,12 @@
 import { spawn } from 'node:child_process';
 
 const isWindows = process.platform === 'win32';
-const npmCmd = isWindows ? 'npm.cmd' : 'npm';
 
 function launch(name, args) {
-  const proc = spawn(npmCmd, args, {
-    stdio: 'inherit',
-    shell: isWindows
-  });
+  const proc = isWindows
+    ? spawn('cmd.exe', ['/c', 'npm', ...args], { stdio: ['ignore', 'inherit', 'inherit'] })
+    : spawn('npm', args, { stdio: ['ignore', 'inherit', 'inherit'] });
+
   proc.on('exit', (code) => {
     if (code !== null && code !== 0) {
       console.error(`[${name}] exited with code ${code}`);
