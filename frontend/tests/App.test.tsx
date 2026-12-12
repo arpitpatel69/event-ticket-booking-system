@@ -250,7 +250,7 @@ describe('StagePass Frontend SPA', () => {
     await user.click(screen.getByRole('button', { name: /cancel booking/i }));
 
     await waitFor(() => {
-      expect(screen.getByText(/cancelled/i)).toBeInTheDocument();
+      expect(screen.getByText(/^cancelled$/i)).toBeInTheDocument();
     });
   });
 
@@ -265,12 +265,6 @@ describe('StagePass Frontend SPA', () => {
 
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
       const url = String(input);
-      if (url.includes('/api/events?includePast=true') || url.endsWith('/api/events')) {
-        return mockJsonResponse({ events: eventsState });
-      }
-      if (url.endsWith('/api/bookings/me')) {
-        return mockJsonResponse({ bookings: [] });
-      }
       if (url.endsWith('/api/events') && init?.method === 'POST') {
         const body = JSON.parse(String(init.body));
         const created = {
@@ -287,6 +281,12 @@ describe('StagePass Frontend SPA', () => {
           e.id === 'evt-1' ? { ...e, seatsAvailable: e.seatsAvailable + 25 } : e
         );
         return mockJsonResponse({ event: eventsState[0] });
+      }
+      if (url.includes('/api/events?includePast=true') || url.endsWith('/api/events')) {
+        return mockJsonResponse({ events: eventsState });
+      }
+      if (url.endsWith('/api/bookings/me')) {
+        return mockJsonResponse({ bookings: [] });
       }
       return mockJsonResponse({ error: 'Not found' }, 404);
     });
