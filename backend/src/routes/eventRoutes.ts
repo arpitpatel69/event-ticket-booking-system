@@ -1,9 +1,14 @@
 import { Router, type NextFunction, type Response } from 'express';
+import { UnauthorizedError } from '../errors/AppError.js';
 import { requireAdmin } from '../middleware/authMiddleware.js';
+import type { BookingService } from '../services/bookingService.js';
 import type { EventService, SearchEventQuery } from '../services/eventService.js';
 import type { AuthenticatedRequest } from '../types/models.js';
 
-export function createEventRouter(eventService: EventService): Router {
+export function createEventRouter(
+  eventService: EventService,
+  bookingService: BookingService
+): Router {
   const router = Router();
 
   router.get('/', (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
@@ -54,6 +59,35 @@ export function createEventRouter(eventService: EventService): Router {
       try {
         eventService.deleteEvent(String(req.params.id));
         res.status(200).json({ message: 'Event deleted successfully.' });
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  router.post('/:id/book', (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    try {
+      if (!req.user) {
+        throw new UnauthorizedError();
+      }
+      const booking = bookingService.bookTickets(
+        req.user.userId,
+        String(req.params.id),
+        req.body?.tickets
+      );
+      res.status(201).json({ booking });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post(
+    '/:id/add-seats',
+    requireAdmin,
+    (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        const event = bookingService.addSeats(String(req.params.id), req.body?.seats);
+        res.status(200).json({ event });
       } catch (err) {
         next(err);
       }
